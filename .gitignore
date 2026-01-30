@@ -22,3 +22,23 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+env/
+.env
+
+# OS
+Thumbs.db
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+env/
+.env
+
+# OS
+Thumbs.db
