@@ -1,23 +1,114 @@
+/**
+ * Leave Balance Page
+ * Displays annual, sick, personal, and unpaid leave balances
+ */
+import { useState, useEffect } from "react";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { LeaveBalanceCard } from "@/components/dashboard/LeaveBalanceCard";
 import { CalendarDays, TrendingUp, Clock } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
-const leaveBalances = [
-  { type: "Annual Leave", total: 20, used: 8, color: "teal" as const },
-  { type: "Sick Leave", total: 10, used: 3, color: "blue" as const },
-  { type: "Personal Leave", total: 5, used: 2, color: "amber" as const },
-  { type: "Unpaid Leave", total: 30, used: 0, color: "rose" as const },
-];
-
-const yearlyStats = {
-  totalEntitlement: 65,
-  totalUsed: 13,
-  totalRemaining: 52,
-  carryForward: 5,
-  expiringThisMonth: 0,
-};
+interface LeaveBalanceData {
+  annual: { total: number; used: number; remaining: number };
+  sick: { total: number; used: number; remaining: number };
+  personal: { total: number; used: number; remaining: number };
+  unpaid: { total: number; used: number; remaining: number };
+}
 
 export default function LeaveBalance() {
+  const [balanceData, setBalanceData] = useState<LeaveBalanceData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const { toast } = useToast();
+
+  useEffect(() => {
+    fetchBalance();
+  }, []);
+
+  const fetchBalance = async () => {
+    try {
+      setLoading(true);
+      const userId = parseInt(import.meta.env.VITE_USER_ID || "1");
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL}/leave_balance/${userId}`
+      );
+      const data = await response.json();
+
+      if (!data.success) {
+        throw new Error(data.error);
+      }
+
+      setBalanceData(data.data);
+    } catch (error) {
+      toast({
+        title: "Error",
+        description:
+          error instanceof Error
+            ? error.message
+            : "Failed to fetch leave balance",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Calculate totals
+  const totalEntitlement = balanceData
+    ? balanceData.annual.total +
+    balanceData.sick.total +
+    balanceData.personal.total +
+    balanceData.unpaid.total
+    : 0;
+
+  const totalUsed = balanceData
+    ? balanceData.annual.used +
+    balanceData.sick.used +
+    balanceData.personal.used +
+    balanceData.unpaid.used
+    : 0;
+
+  const totalRemaining = totalEntitlement - totalUsed;
+
+  // Map API data to UI format
+  const leaveBalances = balanceData
+    ? [
+      {
+        type: "Annual Leave",
+        total: balanceData.annual.total,
+        used: balanceData.annual.used,
+        color: "teal" as const,
+      },
+      {
+        type: "Sick Leave",
+        total: balanceData.sick.total,
+        used: balanceData.sick.used,
+        color: "blue" as const,
+      },
+      {
+        type: "Personal Leave",
+        total: balanceData.personal.total,
+        used: balanceData.personal.used,
+        color: "amber" as const,
+      },
+      {
+        type: "Unpaid Leave",
+        total: balanceData.unpaid.total,
+        used: balanceData.unpaid.used,
+        color: "rose" as const,
+      },
+    ]
+    : [];
+
+  if (loading) {
+    return (
+      <MainLayout title="Leave Balance" subtitle="Your leave entitlements and usage">
+        <div className="flex items-center justify-center py-12">
+          <p className="text-muted-foreground">Loading balance...</p>
+        </div>
+      </MainLayout>
+    );
+  }
+
   return (
     <MainLayout title="Leave Balance" subtitle="Your leave entitlements and usage">
       <div className="space-y-6">
@@ -31,7 +122,7 @@ export default function LeaveBalance() {
               <div>
                 <p className="text-sm text-muted-foreground">Total Entitlement</p>
                 <p className="text-2xl font-bold text-foreground">
-                  {yearlyStats.totalEntitlement} days
+                  {totalEntitlement} days
                 </p>
               </div>
             </div>
@@ -45,7 +136,7 @@ export default function LeaveBalance() {
               <div>
                 <p className="text-sm text-muted-foreground">Available Balance</p>
                 <p className="text-2xl font-bold text-foreground">
-                  {yearlyStats.totalRemaining} days
+                  {totalRemaining} days
                 </p>
               </div>
             </div>
@@ -57,9 +148,9 @@ export default function LeaveBalance() {
                 <Clock className="h-6 w-6 text-warning" />
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">Carry Forward</p>
+                <p className="text-sm text-muted-foreground">Used This Year</p>
                 <p className="text-2xl font-bold text-foreground">
-                  {yearlyStats.carryForward} days
+                  {totalUsed} days
                 </p>
               </div>
             </div>
