@@ -1,4 +1,8 @@
-import { useState } from "react";
+/**
+ * Leave History Page
+ * Displays a list of past leave requests with filters
+ */
+import { useState, useEffect } from "react";
 import { format } from "date-fns";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Badge } from "@/components/ui/badge";
@@ -19,88 +23,87 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ArrowUpDown, Filter } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 interface LeaveRecord {
-  id: string;
-  type: string;
-  startDate: Date;
-  endDate: Date;
-  days: number;
+  id: number;
+  leave_type: string;
+  start_date: string;
+  end_date: string;
+  total_days: number;
   status: "pending" | "approved" | "rejected";
-  appliedOn: Date;
-  approvedBy?: string;
+  reason: string;
+  applied_on: string;
+  processed_on?: string;
+  remarks?: string;
 }
 
-const leaveRecords: LeaveRecord[] = [
-  {
-    id: "1",
-    type: "Annual Leave",
-    startDate: new Date(2026, 1, 10),
-    endDate: new Date(2026, 1, 14),
-    days: 5,
-    status: "approved",
-    appliedOn: new Date(2026, 1, 1),
-    approvedBy: "Sarah Manager",
-  },
-  {
-    id: "2",
-    type: "Sick Leave",
-    startDate: new Date(2026, 0, 28),
-    endDate: new Date(2026, 0, 29),
-    days: 2,
-    status: "approved",
-    appliedOn: new Date(2026, 0, 27),
-    approvedBy: "Sarah Manager",
-  },
-  {
-    id: "3",
-    type: "Personal Leave",
-    startDate: new Date(2026, 2, 5),
-    endDate: new Date(2026, 2, 5),
-    days: 1,
-    status: "pending",
-    appliedOn: new Date(2026, 1, 25),
-  },
-  {
-    id: "4",
-    type: "Annual Leave",
-    startDate: new Date(2025, 11, 23),
-    endDate: new Date(2025, 11, 27),
-    days: 5,
-    status: "approved",
-    appliedOn: new Date(2025, 11, 15),
-    approvedBy: "Sarah Manager",
-  },
-  {
-    id: "5",
-    type: "Personal Leave",
-    startDate: new Date(2025, 10, 15),
-    endDate: new Date(2025, 10, 15),
-    days: 1,
-    status: "rejected",
-    appliedOn: new Date(2025, 10, 10),
-    approvedBy: "Sarah Manager",
-  },
-];
+const leaveTypeLabels: Record<string, string> = {
+  annual: "Annual Leave",
+  sick: "Sick Leave",
+  personal: "Personal Leave",
+  unpaid: "Unpaid Leave",
+};
 
 export default function LeaveHistory() {
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [typeFilter, setTypeFilter] = useState<string>("all");
   const [sortBy, setSortBy] = useState<"date" | "days">("date");
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
+  const [leaveRecords, setLeaveRecords] = useState<LeaveRecord[]>([]);
+  const [loading, setLoading] = useState(true);
+  const { toast } = useToast();
+
+  useEffect(() => {
+    fetchLeaveHistory();
+  }, []);
+
+  const fetchLeaveHistory = async () => {
+    try {
+      setLoading(true);
+      const userId = parseInt(import.meta.env.VITE_USER_ID || "1");
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL}/leave_history/${userId}`
+      );
+      const data = await response.json();
+
+      if (!data.success) {
+        throw new Error(data.error);
+      }
+
+      setLeaveRecords(data.data);
+    } catch (error) {
+      toast({
+        title: "Error",
+        description:
+          error instanceof Error
+            ? error.message
+            : "Failed to fetch leave history",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const filteredRecords = leaveRecords
     .filter((record) => {
-      if (statusFilter !== "all" && record.status !== statusFilter) return false;
-      if (typeFilter !== "all" && record.type !== typeFilter) return false;
+      if (statusFilter !== "all" && record.status !== statusFilter)
+        return false;
+      if (typeFilter !== "all" && record.leave_type !== typeFilter)
+        return false;
       return true;
     })
     .sort((a, b) => {
       const multiplier = sortOrder === "asc" ? 1 : -1;
       if (sortBy === "date") {
-        return (a.startDate.getTime() - b.startDate.getTime()) * multiplier;
+        return (
+          (new Date(a.start_date).getTime() -
+            new Date(b.start_date).getTime()) *
+          multiplier
+        );
       }
-      return (a.days - b.days) * multiplier;
+      return (a.total_days - b.total_days) * multiplier;
     });
 
   const toggleSort = (field: "date" | "days") => {
@@ -138,10 +141,10 @@ export default function LeaveHistory() {
             </SelectTrigger>
             <SelectContent className="bg-popover">
               <SelectItem value="all">All Types</SelectItem>
-              <SelectItem value="Annual Leave">Annual Leave</SelectItem>
-              <SelectItem value="Sick Leave">Sick Leave</SelectItem>
-              <SelectItem value="Personal Leave">Personal Leave</SelectItem>
-              <SelectItem value="Unpaid Leave">Unpaid Leave</SelectItem>
+              <SelectItem value="annual">Annual Leave</SelectItem>
+              <SelectItem value="sick">Sick Leave</SelectItem>
+              <SelectItem value="personal">Personal Leave</SelectItem>
+              <SelectItem value="unpaid">Unpaid Leave</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -180,36 +183,48 @@ export default function LeaveHistory() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredRecords.map((record) => (
-                <TableRow key={record.id}>
-                  <TableCell className="font-medium">{record.type}</TableCell>
-                  <TableCell>
-                    {format(record.startDate, "MMM d")} -{" "}
-                    {format(record.endDate, "MMM d, yyyy")}
-                  </TableCell>
-                  <TableCell>{record.days}</TableCell>
-                  <TableCell className="text-muted-foreground">
-                    {format(record.appliedOn, "MMM d, yyyy")}
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant={record.status}>
-                      {record.status.charAt(0).toUpperCase() +
-                        record.status.slice(1)}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-muted-foreground">
-                    {record.approvedBy || "-"}
+              {loading ? (
+                <TableRow>
+                  <TableCell colSpan={6} className="text-center py-12">
+                    <p className="text-muted-foreground">Loading...</p>
                   </TableCell>
                 </TableRow>
-              ))}
+              ) : filteredRecords.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={6} className="text-center py-12">
+                    <p className="text-muted-foreground">
+                      No leave records found.
+                    </p>
+                  </TableCell>
+                </TableRow>
+              ) : (
+                filteredRecords.map((record) => (
+                  <TableRow key={record.id}>
+                    <TableCell className="font-medium">
+                      {leaveTypeLabels[record.leave_type] || record.leave_type}
+                    </TableCell>
+                    <TableCell>
+                      {format(new Date(record.start_date), "MMM d")} -{" "}
+                      {format(new Date(record.end_date), "MMM d, yyyy")}
+                    </TableCell>
+                    <TableCell>{record.total_days}</TableCell>
+                    <TableCell className="text-muted-foreground">
+                      {format(new Date(record.applied_on), "MMM d, yyyy")}
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={record.status}>
+                        {record.status.charAt(0).toUpperCase() +
+                          record.status.slice(1)}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">
+                      {record.remarks || "-"}
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
             </TableBody>
           </Table>
-
-          {filteredRecords.length === 0 && (
-            <div className="text-center py-12">
-              <p className="text-muted-foreground">No leave records found.</p>
-            </div>
-          )}
         </div>
       </div>
     </MainLayout>
