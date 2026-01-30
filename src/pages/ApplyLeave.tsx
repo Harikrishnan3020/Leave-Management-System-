@@ -1,3 +1,7 @@
+/**
+ * Apply Leave Page
+ * Form for submitting new leave requests
+ */
 import { useState } from "react";
 import { format, differenceInDays } from "date-fns";
 import { CalendarIcon } from "lucide-react";
@@ -39,7 +43,7 @@ export default function ApplyLeave() {
   const leaveDays =
     startDate && endDate ? differenceInDays(endDate, startDate) + 1 : 0;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!leaveType || !startDate || !endDate || !reason) {
       toast({
@@ -50,16 +54,51 @@ export default function ApplyLeave() {
       return;
     }
 
-    toast({
-      title: "Leave Request Submitted",
-      description: `Your ${selectedLeaveType?.label} request for ${leaveDays} day(s) has been submitted for approval.`,
-    });
+    try {
+      // Get user ID from environment variable (in production, use authentication)
+      const userId = parseInt(import.meta.env.VITE_USER_ID || "1");
 
-    // Reset form
-    setLeaveType("");
-    setStartDate(undefined);
-    setEndDate(undefined);
-    setReason("");
+      // Format dates for API
+      const formatDate = (date: Date) => format(date, "yyyy-MM-dd");
+
+      // Call backend API
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/apply_leave`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          user_id: userId,
+          leave_type: leaveType,
+          start_date: formatDate(startDate),
+          end_date: formatDate(endDate),
+          reason: reason,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!data.success) {
+        throw new Error(data.error || "Failed to submit leave request");
+      }
+
+      toast({
+        title: "Leave Request Submitted",
+        description: `Your ${selectedLeaveType?.label} request for ${leaveDays} day(s) has been submitted for approval.`,
+      });
+
+      // Reset form
+      setLeaveType("");
+      setStartDate(undefined);
+      setEndDate(undefined);
+      setReason("");
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: error instanceof Error ? error.message : "Failed to submit leave request",
+        variant: "destructive",
+      });
+    }
   };
 
   return (
