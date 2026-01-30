@@ -1,3 +1,7 @@
+/**
+ * Utility Functions
+ * Common helper functions used throughout the application
+ */
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
