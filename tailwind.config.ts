@@ -1,3 +1,7 @@
+/**
+ * Tailwind CSS Configuration
+ * Defines custom theme extensions, animations, and color palette
+ */
 import type { Config } from "tailwindcss";
 
 export default {
