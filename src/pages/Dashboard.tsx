@@ -1,3 +1,8 @@
+/**
+ * Dashboard Page
+ * Main landing page showing stats and recent activity
+ */
+import { useState, useEffect } from "react";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { StatsCard } from "@/components/dashboard/StatsCard";
 import { LeaveBalanceCard } from "@/components/dashboard/LeaveBalanceCard";
@@ -39,8 +44,22 @@ const recentRequests = [
 ];
 
 export default function Dashboard() {
+  const [userName, setUserName] = useState("User");
+
+  useEffect(() => {
+    const user = localStorage.getItem("user");
+    if (user) {
+      try {
+        const userData = JSON.parse(user);
+        setUserName(userData.name);
+      } catch (error) {
+        console.error("Error parsing user data:", error);
+      }
+    }
+  }, []);
+
   return (
-    <MainLayout title="Dashboard" subtitle="Welcome back, John!">
+    <MainLayout title="Dashboard" subtitle={`Welcome back, ${userName}!`}>
       <div className="space-y-6">
         {/* Stats Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
