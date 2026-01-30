@@ -1,3 +1,7 @@
+/**
+ * 404 Page
+ * Fallback route for undefined paths
+ */
 import { useLocation } from "react-router-dom";
 import { useEffect } from "react";
 
