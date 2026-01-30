@@ -1,3 +1,7 @@
+/**
+ * Vite Configuration
+ * Configures React plugin, server settings, and path aliases
+ */
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
