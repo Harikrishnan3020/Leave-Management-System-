@@ -174,6 +174,7 @@ def init_college_db():
 
 def seed_college_students(cursor):
     """Create students from provided dataset"""
+    logger.info("Starting student data seeding process...")
     current_year = datetime.now().year
     students = []
 
