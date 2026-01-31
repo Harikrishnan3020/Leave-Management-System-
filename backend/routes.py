@@ -190,10 +190,16 @@ def apply_leave():
 def get_leave_history(user_id):
     """
     GET /api/leave_history/<user_id>
-    Get leave history for a user
+    Get leave history for a user.
     
+    Args:
+        user_id (int): Unique identifier of the user.
+        
     Query Parameters:
-    - limit: Number of records to return (optional)
+        limit (int): Number of records to return (optional).
+        
+    Returns:
+        JSON list of leave requests.
     """
     try:
         limit = request.args.get('limit', type=int)
