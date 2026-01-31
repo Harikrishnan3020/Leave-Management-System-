@@ -339,14 +339,15 @@ def get_pending_leaves():
 def approve_leave():
     """
     POST /api/approve_leave
-    Approve a leave request
+    Approve a leave request.
     
     Request Body:
-    {
-        "request_id": 1,
-        "manager_id": 3,
-        "remarks": "Approved" (optional)
-    }
+        request_id (int): ID of the leave request (required).
+        manager_id (int): ID of the manager approving (required).
+        remarks (str): Optional comments (default: "").
+        
+    Returns:
+        JSON success message.
     """
     try:
         data = request.get_json()
