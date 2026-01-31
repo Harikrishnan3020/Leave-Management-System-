@@ -83,6 +83,9 @@ Run the setup script that handles everything automatically:
 .\setup-and-run.ps1
 ```
 
+> **Note:** If you encounter execution policy errors, run:  
+> `powershell -ExecutionPolicy Bypass -File .\setup-and-run.ps1`
+
 ### Option 2: Manual Setup
 
 #### Step 1: Backend Setup
