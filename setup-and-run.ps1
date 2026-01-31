@@ -142,3 +142,5 @@ Start-Process "http://localhost:5173"
 
 Write-Host ""
 Write-Host "Enjoy using the Leave Management System!" -ForegroundColor Green
+Write-Host ""
+Write-Host "NOTE: If the browser does not open, please visit http://localhost:5173 manually." -ForegroundColor Gray
