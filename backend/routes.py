@@ -403,14 +403,15 @@ def approve_leave():
 def reject_leave():
     """
     POST /api/reject_leave
-    Reject a leave request
+    Reject a leave request.
     
     Request Body:
-    {
-        "request_id": 1,
-        "manager_id": 3,
-        "remarks": "Reason for rejection" (optional)
-    }
+        request_id (int): ID of the leave request (required).
+        manager_id (int): ID of the manager rejecting (required).
+        remarks (str): Reason for rejection (optional).
+        
+    Returns:
+        JSON success message.
     """
     try:
         data = request.get_json()
