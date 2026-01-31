@@ -54,7 +54,10 @@ class User:
 
 
 class LeaveRequest:
-    """Leave request model"""
+    """
+    Leave request model.
+    Handles creation, retrieval, and status updates for leave applications.
+    """
     
     @staticmethod
     def create(user_id, leave_type, start_date, end_date, total_days, reason):
