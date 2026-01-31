@@ -283,7 +283,18 @@ class LeaveBalance:
     
     @staticmethod
     def check_availability(user_id, leave_type, days, year=None):
-        """Check if user has enough leave balance"""
+        """
+        Check if user has enough leave balance.
+        
+        Args:
+            user_id: User identifier.
+            leave_type: Type of leave.
+            days: Number of days requested.
+            year: Optional year (defaults to current).
+            
+        Returns:
+            bool: True if sufficient balance exists.
+        """
         balance = LeaveBalance.get_by_user_id(user_id, year)
         if not balance:
             return False
