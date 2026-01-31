@@ -469,7 +469,13 @@ def reject_leave():
 
 @api_bp.route('/users', methods=['GET'])
 def get_users():
-    """GET /api/users - Get all users"""
+    """
+    GET /api/users
+    Get all users.
+    
+    Returns:
+        JSON list of all user records.
+    """
     try:
         users = User.get_all()
         return jsonify({
