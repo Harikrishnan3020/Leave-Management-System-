@@ -84,7 +84,15 @@ STUDENTS_DATA = [
 
 @contextmanager
 def get_db_connection():
-    """Context manager for database connections"""
+    """
+    Context manager for database connections.
+    
+    Yields:
+        sqlite3.Connection: A configured database connection.
+        
+    Raises:
+        Exception: Propagates any errors after rolling back the transaction.
+    """
     conn = sqlite3.connect(DATABASE_PATH)
     conn.row_factory = sqlite3.Row
     try:
