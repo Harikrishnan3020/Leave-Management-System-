@@ -1,7 +1,11 @@
 # -*- coding: utf-8 -*-
 """
-Database setup script for College Leave Management System
-Creates student dataset from 24uam101 to 24uam165
+Database setup and initialization module.
+
+Handles:
+- Database schema creation.
+- Initial data seeding (students, faculty, admin).
+- Connection management via context managers.
 """
 
 import sqlite3
