@@ -251,10 +251,16 @@ def get_leave_history(user_id):
 def get_leave_balance(user_id):
     """
     GET /api/leave_balance/<user_id>
-    Get leave balance for a user
+    Get leave balance for a user.
     
+    Args:
+        user_id (int): Unique identifier of the user.
+        
     Query Parameters:
-    - year: Year to get balance for (optional, defaults to current year)
+        year (int): Year to get balance for (optional, defaults to current year).
+        
+    Returns:
+        JSON object with balance details.
     """
     try:
         year = request.args.get('year', type=int)
