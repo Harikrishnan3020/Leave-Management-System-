@@ -1,3 +1,21 @@
+<#
+.SYNOPSIS
+    Automated setup and startup script for the Leave Management System.
+
+.DESCRIPTION
+    This script handles the initialization of both the Python/Flask backend
+    and the React/TypeScript frontend. It performs the following steps:
+    1. Checks for Python and Node.js prerequisites.
+    2. Sets up the Python virtual environment and installs dependencies.
+    3. Initializes the SQLite database with seed data.
+    4. Installs Node.js dependencies for the frontend.
+    5. Starts both backend and frontend servers.
+    6. Launches the application in the default web browser.
+
+.NOTES
+    Version: 1.0.0
+    Last Updated: 2026-01-31
+#>
 # Leave Management System - Setup and Run Script
 # This script automates the setup of both backend and frontend
 
