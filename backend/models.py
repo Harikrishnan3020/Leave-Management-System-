@@ -187,7 +187,10 @@ class LeaveRequest:
             return True
 
 class LeaveBalance:
-    """Leave balance model"""
+    """
+    Leave balance model.
+    Manages annual, sick, personal, and unpaid leave quotas.
+    """
     
     @staticmethod
     def get_by_user_id(user_id, year=None):
