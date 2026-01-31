@@ -1,3 +1,9 @@
+/**
+ * ESLint Configuration
+ * 
+ * Defines linting rules for the React/TypeScript frontend.
+ * Extends recommended configurations from JS and TS standards.
+ */
 import js from "@eslint/js";
 import globals from "globals";
 import reactHooks from "eslint-plugin-react-hooks";
