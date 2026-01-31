@@ -24,7 +24,10 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 def create_app():
-    """Application factory pattern"""
+    """
+    Application factory that initializes the Flask app,
+    configures CORS, sets up the database, and registers blueprints.
+    """
     app = Flask(__name__)
     
     # Configuration
