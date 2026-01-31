@@ -11,7 +11,11 @@ from database import get_db_connection
 logger = logging.getLogger(__name__)
 
 class User:
-    """User model"""
+    """
+    User model.
+    Represents students, faculty, and admin users.
+    Provides methods to retrieve user data from the database.
+    """
     
     @staticmethod
     def get_by_id(user_id):
