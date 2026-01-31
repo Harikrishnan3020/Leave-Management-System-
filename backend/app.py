@@ -56,6 +56,7 @@ def create_app():
     # Health check endpoint
     @app.route('/health')
     def health_check():
+        """Simple health check endpoint for monitoring."""
         return {
             'status': 'healthy',
             'timestamp': datetime.now().isoformat(),
