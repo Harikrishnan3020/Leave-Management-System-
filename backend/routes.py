@@ -88,16 +88,17 @@ def login():
 def apply_leave():
     """
     POST /api/apply_leave
-    Apply for a new leave request
+    Apply for a new leave request.
     
     Request Body:
-    {
-        "user_id": 1,
-        "leave_type": "annual",
-        "start_date": "2026-02-10",
-        "end_date": "2026-02-14",
-        "reason": "Family vacation"
-    }
+        user_id (int): ID of the user applying (required).
+        leave_type (str): Type of leave (annual, sick, personal, unpaid) (required).
+        start_date (str): Start date in YYYY-MM-DD format (required).
+        end_date (str): End date in YYYY-MM-DD format (required).
+        reason (str): Reason for the leave application (required).
+    
+    Returns:
+        JSON with the created request ID and status.
     """
     try:
         data = request.get_json()
