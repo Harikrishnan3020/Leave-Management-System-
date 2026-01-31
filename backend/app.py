@@ -66,6 +66,7 @@ def create_app():
     # Error handlers
     @app.errorhandler(404)
     def not_found(error):
+        """Handle 404 errors with JSON response."""
         return {'error': 'Resource not found'}, 404
     
     @app.errorhandler(500)
