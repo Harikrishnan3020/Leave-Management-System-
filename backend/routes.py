@@ -31,8 +31,11 @@ def login():
     
     Request Body:
     {
-        "roll_no": "24uam101"
+        "roll_no": <string> (required) - The user's unique roll number
     }
+
+    Returns:
+        JSON response with user details and status.
     """
     try:
         data = request.get_json()
